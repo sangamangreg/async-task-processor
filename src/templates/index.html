@@ -1,0 +1,85 @@
+<!--
+Submit async tasks and fetch results.
+No frontend framework is used to keep things simple
+and focused on backend/infra capabilities.
+-->
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Async Task Processor</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 40px;
+    }
+    textarea, input, select, button {
+      display: block;
+      margin-top: 10px;
+      width: 400px;
+    }
+    pre {
+      background: #f5f5f5;
+      padding: 10px;
+    }
+  </style>
+</head>
+
+<body>
+  <h2>Submit Task</h2>
+
+  <!-- Task type selector -->
+  <select id="taskType">
+    <option value="convert_currency">Convert Currency</option>
+    <option value="calculate_interest">Calculate Interest</option>
+  </select>
+
+  <!-- Payload input -->
+  <textarea id="payload" rows="6">
+{
+  "principal": 1000,
+  "annualRate": 0.015,
+  "days": 90
+}
+  </textarea>
+
+  <button onclick="submitTask()">Submit Task</button>
+
+  <h3>Task ID</h3>
+  <input id="taskId" placeholder="Task ID will appear here" />
+
+  <button onclick="checkStatus()">Check Status</button>
+
+  <h3>Response</h3>
+  <pre id="output"></pre>
+
+  <script>
+    async function submitTask() {
+      const type = document.getElementById("taskType").value;
+      const payload = JSON.parse(document.getElementById("payload").value);
+
+      const response = await fetch("/tasks", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ type, payload })
+      });
+
+      const data = await response.json();
+      document.getElementById("taskId").value = data.task_id;
+      document.getElementById("output").textContent =
+        JSON.stringify(data, null, 2);
+    }
+
+    async function checkStatus() {
+      const taskId = document.getElementById("taskId").value;
+
+      const response = await fetch(`/tasks/${taskId}`);
+      const data = await response.json();
+
+      document.getElementById("output").textContent =
+        JSON.stringify(data, null, 2);
+    }
+  </script>
+</body>
+</html>
